@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Case Laws & Judgments — LegalGuide{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <span class="badge">Court Jurisprudence & Portals</span>
+    <h2>Case Laws and Judgments</h2>
+    <p>Educational summaries and official court repositories for verifying full judgment texts.</p>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('case_laws') }}" class="card" style="margin-bottom: 24px;">
+  <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 240px;">
+      <label for="category_id" style="display:block; font-weight:600; color:var(--navy); margin-bottom:6px;">Filter by Legal Category</label>
+      <select id="category_id" name="category_id" class="form-control">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_cat == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-navy">Apply Filter</button>
+    {% if selected_cat %}
+      <a href="{{ url_for('case_laws') }}" class="btn btn-outline-light" style="color: var(--navy); border-color: var(--border);">Reset</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if cases %}
+  <div class="grid-2">
+    {% for c in cases %}
+      <div class="card card-accent">
+        <span class="badge">{{ c.court_name }}</span>
+        <h3>{{ c.case_title }}</h3>
+        <p><strong>Reference:</strong> {{ c.citation_or_year }}</p>
+        <div class="result-block">
+          <h4>Core Principle</h4>
+          <p style="color: var(--text); margin-bottom: 0;">{{ c.key_principle }}</p>
+        </div>
+        <div class="result-block">
+          <h4>Plain-English Takeaway</h4>
+          <p style="color: var(--text); margin-bottom: 0;">{{ c.plain_takeaway }}</p>
+        </div>
+        <a href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">Verify on Official Portal</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p style="margin-bottom: 0;">No case references found for the selected filter.</p></div>
+{% endif %}
+{% endblock %}

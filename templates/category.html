@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} — LegalGuide{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 28px 32px; margin-bottom: 24px;">
+  <span class="badge">Legal Category</span>
+  <h1>{{ category.name }}</h1>
+  <p style="margin-bottom: 14px;">{{ category.description }}</p>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="{{ url_for('assistant', category_id=category.id) }}" class="btn btn-gold btn-sm">Ask Rule Assistant in {{ category.name }}</a>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-light btn-sm">All Categories</a>
+  </div>
+</div>
+
+<section>
+  <div class="section-header">
+    <div>
+      <h2>Plain-Language Topics</h2>
+      <p>Core concepts, practical next steps, and official links.</p>
+    </div>
+  </div>
+
+  {% if topics %}
+    <div class="grid-2">
+      {% for topic in topics %}
+        <div class="card">
+          <h3>{{ topic.title }}</h3>
+          <p>{{ topic.summary }}</p>
+          <p style="color: var(--text);">{{ topic.simple_explanation }}</p>
+          <div class="result-block">
+            <h4>Practical Next Steps</h4>
+            <p style="color: var(--text); margin-bottom: 0;">{{ topic.next_steps }}</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <a href="{{ topic.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Official Source</a>
+            {% if user %}
+              <form action="{{ url_for('save_topic', topic_id=topic.id) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-navy btn-sm">
+                  {% if topic.id in saved_ids %}Saved (Remove){% else %}Save Topic{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card"><p>No topics added under this category yet.</p></div>
+  {% endif %}
+</section>
+
+<section style="margin-top: 28px;">
+  <div class="section-header">
+    <h2>Relevant Acts & Sections</h2>
+  </div>
+  {% if acts %}
+    <div class="table-wrap" style="margin-bottom: 28px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Act Name</th>
+            <th>Section / Ref</th>
+            <th>Summary</th>
+            <th>Official Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for act in acts %}
+            <tr>
+              <td><strong>{{ act.act_name }}</strong>{% if act.year %} ({{ act.year }}){% endif %}</td>
+              <td>{{ act.section_number }}</td>
+              <td>{{ act.plain_summary }}</td>
+              <td><a href="{{ act.source_url }}" target="_blank" rel="noopener noreferrer">India Code</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card" style="margin-bottom: 28px;"><p>No acts listed specifically under this category yet. Visit the <a href="{{ url_for('acts_library') }}"><strong>Acts & Sections Library</strong></a>.</p></div>
+  {% endif %}
+</section>
+
+{% if cases %}
+<section style="margin-bottom: 28px;">
+  <div class="section-header">
+    <h2>Case References</h2>
+  </div>
+  <div class="grid-2">
+    {% for c in cases %}
+      <div class="card card-accent">
+        <span class="badge">{{ c.court_name }}</span>
+        <h3>{{ c.case_title }}</h3>
+        <p><strong>Reference:</strong> {{ c.citation_or_year }}</p>
+        <p style="color: var(--text);">{{ c.key_principle }}</p>
+        <p><strong>Takeaway:</strong> {{ c.plain_takeaway }}</p>
+        <a href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">Official Portal</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section>
+  <div class="section-header">
+    <h2>Category FAQs</h2>
+  </div>
+  <div class="grid-2">
+    {% for faq in faqs %}
+      <div class="card">
+        <h3>{{ faq.question }}</h3>
+        <p style="color: var(--text); margin-bottom: 0;">{{ faq.answer }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Official Indian Legal Portals — LegalGuide{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <span class="badge">Verified Government & Court Portals</span>
+    <h2>Official Legal Resources</h2>
+    <p>Direct links to official Indian statute repositories, court portals, and legal aid authorities.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  {% for res in resources %}
+    <div class="card card-accent">
+      <span class="badge">{{ res.resource_type }}</span>
+      <h3>{{ res.title }}</h3>
+      <p><strong>Authority:</strong> {{ res.authority }}</p>
+      <p style="color: var(--text);">{{ res.description }}</p>
+      <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Visit Official Portal</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

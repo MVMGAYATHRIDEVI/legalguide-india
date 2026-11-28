@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}LegalGuide — Clear Indian Legal Information{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="badge">Rule-Based · Non-AI · Indian Legal Awareness</span>
+  <h1>Understand Indian Laws in Plain English</h1>
+  <p>
+    Browse major Indian legal categories, search statutes and topics, or use our guided rule-based
+    assistant for structured educational information and official government references.
+  </p>
+
+  <div class="hero-actions">
+    <a href="{{ url_for('assistant') }}" class="btn btn-gold">Open Rule-Based Assistant</a>
+    <a href="{{ url_for('acts_library') }}" class="btn btn-outline-light">Explore Acts & Sections</a>
+  </div>
+
+  <form action="{{ url_for('search') }}" method="get" class="search-box">
+    <input
+      type="text"
+      name="q"
+      placeholder="Search topics, acts, or keywords (e.g., deposit, consumer, cyber, rights)..."
+      aria-label="Search legal topics"
+    />
+    <button type="submit" class="btn btn-navy">Search</button>
+  </form>
+</section>
+
+<section>
+  <div class="section-header">
+    <div>
+      <h2>7 Core Legal Categories</h2>
+      <p>Select a category to read plain-language guides, acts, case references, and FAQs.</p>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    {% for cat in categories %}
+      <div class="card card-accent">
+        <span class="badge">{{ cat.name }}</span>
+        <h3>{{ cat.name }}</h3>
+        <p>{{ cat.description }}</p>
+        <a href="{{ url_for('category_detail', slug=cat.slug) }}" class="btn btn-navy btn-sm">View Category</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <div>
+      <h2>Featured Legal Topics</h2>
+      <p>Beginner-friendly breakdowns with practical next steps and official source links.</p>
+    </div>
+    <a href="{{ url_for('search') }}" class="btn btn-outline-light btn-sm" style="color: var(--navy); border-color: var(--navy);">All Topics & Search</a>
+  </div>
+
+  <div class="grid-2">
+    {% for topic in featured_topics %}
+      <div class="card">
+        <span class="badge">{{ topic.category.name }}</span>
+        <h3>{{ topic.title }}</h3>
+        <p>{{ topic.summary }}</p>
+        <p style="color: var(--text);">{{ topic.simple_explanation }}</p>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <a href="{{ topic.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Official Source</a>
+          {% if user %}
+            <form action="{{ url_for('save_topic', topic_id=topic.id) }}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-navy btn-sm">Save Topic</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-header" style="margin-bottom: 10px;">
+    <div>
+      <h2>Try Predefined Rule-Based Questions</h2>
+      <p>No AI guessing—answers come from structured rules and official portals.</p>
+    </div>
+    <a href="{{ url_for('assistant') }}" class="btn btn-gold btn-sm">Go to Assistant</a>
+  </div>
+  <ul style="padding-left: 20px; display: grid; gap: 8px;">
+    {% for q in sample_questions %}
+      <li>
+        <a href="{{ url_for('assistant', question_id=q.id) }}"><strong>{{ q.prompt_text }}</strong></a>
+        <span style="color: var(--muted);"> — {{ q.category.name }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

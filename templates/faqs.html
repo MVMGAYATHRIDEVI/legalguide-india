@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Frequently Asked Questions — LegalGuide{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <span class="badge">Common Questions</span>
+    <h2>Frequently Asked Questions</h2>
+    <p>Clear answers about using LegalGuide, Indian legal awareness, and free legal aid channels.</p>
+  </div>
+</div>
+
+{% if faqs %}
+  <div class="grid-2">
+    {% for faq in faqs %}
+      <div class="card card-accent">
+        {% if faq.category %}<span class="badge">{{ faq.category.name }}</span>{% endif %}
+        <h3>{{ faq.question }}</h3>
+        <p style="color: var(--text);">{{ faq.answer }}</p>
+        {% if faq.source_url %}
+          <a href="{{ faq.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">Official Reference</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p style="margin-bottom: 0;">No FAQs added yet.</p></div>
+{% endif %}
+{% endblock %}

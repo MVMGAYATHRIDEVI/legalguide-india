@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LegalGuide — Indian Legal Information Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="disclaimer-bar">
+    <div class="container">
+      <span><strong class="gold-tag">Educational Notice:</strong> General Indian legal information only — not formal legal advice. Rule-based (no AI).</span>
+      <span>Verify statutes on <a href="https://www.indiacode.nic.in/" target="_blank" rel="noopener noreferrer" class="gold-tag">India Code</a></span>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-badge">LG</span>
+        <span>LegalGuide</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle Menu">☰</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('assistant') }}">Rule Assistant</a>
+        <a href="{{ url_for('search') }}">Search</a>
+        <a href="{{ url_for('acts_library') }}">Acts & Sections</a>
+        <a href="{{ url_for('case_laws') }}">Case Laws</a>
+        <a href="{{ url_for('faqs_page') }}">FAQs</a>
+        <a href="{{ url_for('resources_page') }}">Official Portals</a>
+
+        {% if user %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          {% if user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}">Logout ({{ user.full_name.split()[0] }})</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-gold btn-sm">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>LegalGuide</strong> — Non-AI Rule-Based Indian Legal Information Platform.
+      </div>
+      <div>
+        <a href="https://www.indiacode.nic.in/" target="_blank" rel="noopener noreferrer">India Code</a> ·
+        <a href="https://www.sci.gov.in/" target="_blank" rel="noopener noreferrer">Supreme Court of India</a> ·
+        <a href="https://ecourts.gov.in/" target="_blank" rel="noopener noreferrer">eCourts</a> ·
+        <a href="https://nalsa.gov.in/" target="_blank" rel="noopener noreferrer">NALSA</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

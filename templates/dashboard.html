@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard — LegalGuide{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <span class="badge">{{ user.role|upper }} ACCOUNT</span>
+    <h2>Welcome, {{ user.full_name }}</h2>
+    <p>Manage your saved legal topics and review your recent searches.</p>
+  </div>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="{{ url_for('assistant') }}" class="btn btn-gold btn-sm">Rule Assistant</a>
+    <a href="{{ url_for('search') }}" class="btn btn-navy btn-sm">Search Legal Info</a>
+    {% if user.role == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-navy btn-sm">Admin Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card card-accent">
+    <h3>Saved Legal Topics ({{ saved|length }})</h3>
+    <p>Topics you bookmarked for quick reference.</p>
+
+    {% if saved %}
+      <div style="display: grid; gap: 14px;">
+        {% for item in saved %}
+          <div style="border: 1px solid var(--border); border-radius: 8px; padding: 14px;">
+            <span class="badge">{{ item.topic.category.name }}</span>
+            <h4 style="color: var(--navy); margin-bottom: 6px;">{{ item.topic.title }}</h4>
+            <p style="margin-bottom: 10px;">{{ item.topic.summary }}</p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <a href="{{ item.topic.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Official Source</a>
+              <form action="{{ url_for('save_topic', topic_id=item.topic.id) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-outline-light btn-sm" style="color: var(--navy); border-color: var(--border);">Remove</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No saved topics yet. Browse <a href="{{ url_for('index') }}"><strong>categories</strong></a> or <a href="{{ url_for('search') }}"><strong>search</strong></a> and click <em>Save Topic</em>.</p>
+    {% endif %}
+  </section>
+
+  <section class="card card-accent">
+    <h3>Recent Search History</h3>
+    <p>Your latest keyword queries on LegalGuide.</p>
+
+    {% if history %}
+      <div class="table-wrap" style="box-shadow: none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Query</th>
+              <th>Matches</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in history %}
+              <tr>
+                <td><strong>{{ entry.query_text }}</strong></td>
+                <td>{{ entry.matched_count }}</td>
+                <td>
+                  <a href="{{ url_for('search', q=entry.query_text) }}" class="btn btn-navy btn-sm">Run Again</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No searches recorded yet. Try <a href="{{ url_for('search') }}"><strong>searching a legal keyword</strong></a>.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

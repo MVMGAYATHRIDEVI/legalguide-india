@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Rule-Based Legal Assistant — LegalGuide{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <span class="badge">Rule-Based Logic · Zero AI</span>
+    <h2>Guided Rule-Based Legal Assistant</h2>
+    <p>Select a predefined question or type keywords to view structured, non-AI legal information.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <form method="post" action="{{ url_for('assistant') }}" class="card card-accent">
+    <h3>Step 1: Choose or Describe Your Issue</h3>
+
+    <div class="form-group">
+      <label for="category_id">Legal Category (Optional Filter)</label>
+      <select id="category_id" name="category_id" class="form-control">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category_id == cat.id|string %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="question_id">Predefined Guided Questions</label>
+      <select id="question_id" name="question_id" class="form-control">
+        <option value="">-- Match by keywords below instead --</option>
+        {% for q in guided_questions %}
+          <option value="{{ q.id }}" {% if selected_question_id == q.id|string %}selected{% endif %}>
+            {{ q.prompt_text }} ({{ q.category.name }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="assistantQueryInput">Or Type Keywords / Short Situation</label>
+      <input
+        type="text"
+        id="assistantQueryInput"
+        name="query"
+        value="{{ user_query }}"
+        class="form-control"
+        placeholder="e.g., My landlord is refusing to return my security deposit"
+      />
+    </div>
+
+    <div style="margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-outline-light btn-sm" style="color: var(--navy); border-color: var(--border);" data-fill-query="My landlord is refusing to return my security deposit">
+        Sample: Security Deposit
+      </button>
+      <button type="button" class="btn btn-outline-light btn-sm" style="color: var(--navy); border-color: var(--border);" data-fill-query="I bought a defective product and want a refund">
+        Sample: Defective Product
+      </button>
+    </div>
+
+    <button type="submit" class="btn btn-navy" style="width: 100%;">Evaluate Rules</button>
+  </form>
+
+  <div>
+    {% if result.mode != "Awaiting Input" %}
+      <div class="result-box">
+        <span class="badge">{{ result.category_name }} · {{ result.mode }}</span>
+        <h3 style="color: var(--navy); margin-bottom: 14px;">{{ result.issue_title }}</h3>
+
+        <div class="result-block">
+          <h4>General Information Summary</h4>
+          <p style="color: var(--text); margin-bottom: 0;">{{ result.summary }}</p>
+        </div>
+
+        {% if result.provisions %}
+          <div class="result-block">
+            <h4>Applicable Acts / Provisions to Check</h4>
+            <p style="color: var(--text); margin-bottom: 0;">{{ result.provisions }}</p>
+          </div>
+        {% endif %}
+
+        {% if result.case_ref %}
+          <div class="result-block">
+            <h4>Case Law & Official Portal Reference</h4>
+            <p style="color: var(--text); margin-bottom: 0;">{{ result.case_ref }}</p>
+          </div>
+        {% endif %}
+
+        {% if result.next_steps %}
+          <div class="result-block">
+            <h4>Practical Next Steps</h4>
+            <p class="pre-line" style="color: var(--text); margin-bottom: 0;">{{ result.next_steps }}</p>
+          </div>
+        {% endif %}
+
+        {% if result.when_to_see_lawyer %}
+          <div class="result-block">
+            <h4>When to Consult a Lawyer or Legal Aid</h4>
+            <p style="color: var(--text); margin-bottom: 0;">{{ result.when_to_see_lawyer }}</p>
+          </div>
+        {% endif %}
+
+        <div style="margin-bottom: 14px;">
+          <a href="{{ result.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Open Official Reference</a>
+        </div>
+
+        <div class="alert alert-warning" style="margin-bottom: 0; font-size: 0.84rem;">
+          {{ result.disclaimer }}
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <h3>How the Rule-Based Assistant Works</h3>
+        <p style="color: var(--text);">
+          Pick a guided question on the left or type keywords. LegalGuide matches your input against
+          predefined rules and topics stored in SQLite—without using artificial intelligence or external AI APIs.
+        </p>
+        <div class="alert alert-info" style="margin-bottom: 0; font-size: 0.86rem;">
+          Reminder: This tool provides educational legal information only and is not a substitute for advice from a qualified advocate.
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

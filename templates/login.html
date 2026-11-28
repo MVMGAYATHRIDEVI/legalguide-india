@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Login — LegalGuide{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 12px auto;">
+  <div class="card card-accent">
+    <span class="badge">Member Sign In</span>
+    <h2>Log In to LegalGuide</h2>
+    <p>Access your saved legal topics, search history, or admin dashboard.</p>
+
+    <form method="post" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" required />
+      </div>
+
+      <button type="submit" class="btn btn-navy" style="width: 100%;">Log In</button>
+    </form>
+
+    <div class="alert alert-info" style="margin-top: 16px; font-size: 0.85rem;">
+      <strong>Local Demo Credentials:</strong><br />
+      Student User: <code>rohan@legalguide.local</code> / <code>User@123</code><br />
+      Admin User: <code>admin@legalguide.local</code> / <code>Admin@123</code>
+    </div>
+
+    <p style="margin-top: 14px; text-align: center;">
+      New here? <a href="{{ url_for('register') }}"><strong>Create an account</strong></a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

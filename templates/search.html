@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Search Legal Information — LegalGuide{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <span class="badge">Keyword & Topic Search</span>
+    <h2>Search Indian Legal Information</h2>
+    <p>Search across legal topics, acts & sections, case references, and FAQs.</p>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('search') }}" class="card" style="margin-bottom: 24px;">
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <input
+      type="text"
+      name="q"
+      value="{{ q }}"
+      class="form-control"
+      style="flex: 1; min-width: 240px;"
+      placeholder="Enter a keyword (e.g., deposit, consumer, contract, rights)..."
+      required
+    />
+    <button type="submit" class="btn btn-navy">Search</button>
+  </div>
+</form>
+
+{% if q %}
+  {% set total = topics|length + acts|length + cases|length + faqs|length %}
+  <p style="margin-bottom: 20px;">
+    Showing <strong>{{ total }}</strong> result(s) for <strong>"{{ q }}"</strong>.
+  </p>
+
+  <section style="margin-bottom: 28px;">
+    <h3 style="color: var(--navy); margin-bottom: 12px;">Legal Topics ({{ topics|length }})</h3>
+    {% if topics %}
+      <div class="grid-2">
+        {% for topic in topics %}
+          <div class="card">
+            <span class="badge">{{ topic.category.name }}</span>
+            <h3>{{ topic.title }}</h3>
+            <p>{{ topic.summary }}</p>
+            <p style="color: var(--text);">{{ topic.simple_explanation }}</p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href="{{ topic.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Official Source</a>
+              {% if user %}
+                <form action="{{ url_for('save_topic', topic_id=topic.id) }}" method="post" style="display:inline;">
+                  <button type="submit" class="btn btn-navy btn-sm">
+                    {% if topic.id in saved_ids %}Saved (Remove){% else %}Save Topic{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card"><p style="margin-bottom: 0;">No matching legal topics found.</p></div>
+    {% endif %}
+  </section>
+
+  <section style="margin-bottom: 28px;">
+    <h3 style="color: var(--navy); margin-bottom: 12px;">Acts & Sections ({{ acts|length }})</h3>
+    {% if acts %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Act</th>
+              <th>Section</th>
+              <th>Title & Summary</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for act in acts %}
+              <tr>
+                <td><strong>{{ act.act_name }}</strong></td>
+                <td>{{ act.section_number }}</td>
+                <td><strong>{{ act.title }}</strong><br />{{ act.plain_summary }}</td>
+                <td><a href="{{ act.source_url }}" target="_blank" rel="noopener noreferrer">India Code</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card"><p style="margin-bottom: 0;">No matching acts or sections found.</p></div>
+    {% endif %}
+  </section>
+
+  <section style="margin-bottom: 28px;">
+    <h3 style="color: var(--navy); margin-bottom: 12px;">Case References ({{ cases|length }})</h3>
+    {% if cases %}
+      <div class="grid-2">
+        {% for c in cases %}
+          <div class="card card-accent">
+            <h3>{{ c.case_title }}</h3>
+            <p><strong>{{ c.court_name }}</strong> · {{ c.citation_or_year }}</p>
+            <p style="color: var(--text);">{{ c.key_principle }}</p>
+            <a href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">Official Link</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card"><p style="margin-bottom: 0;">No matching case references found.</p></div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h3 style="color: var(--navy); margin-bottom: 12px;">FAQs ({{ faqs|length }})</h3>
+    {% if faqs %}
+      <div class="grid-2">
+        {% for faq in faqs %}
+          <div class="card">
+            <h3>{{ faq.question }}</h3>
+            <p style="color: var(--text); margin-bottom: 0;">{{ faq.answer }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card"><p style="margin-bottom: 0;">No matching FAQs found.</p></div>
+    {% endif %}
+  </section>
+{% else %}
+  <div class="card">
+    <p style="margin-bottom: 0;">Tip: Try searching for <strong>deposit</strong>, <strong>consumer</strong>, <strong>cyber</strong>, or <strong>contract</strong>.</p>
+  </div>
+{% endif %}
+{% endblock %}
